@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="appTitle">Tepek - Utiliti PDF Luar Talian</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="assets/fonts/inter/index.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout">
+        <header class="app-header">
+            <div class="header-logo">
+                <span class="logo-icon">📄</span>
+                <h1 class="logo-text">Tepek</h1>
+            </div>
+            
+            <div class="header-tools">
+                <div class="tool-group">
+                    <button class="btn-tool" id="btn-open-file" data-i18n="openFile">
+                        <span class="tool-icon">📂</span> Buka
+                    </button>
+                    <button class="btn-tool" id="btn-merge-pdf" data-i18n="mergeFile">
+                        <span class="tool-icon">📑</span> Gabung
+                    </button>
+                </div>
+                <div class="tool-separator"></div>
+                <div class="tool-group">
+                    <button class="btn-icon btn-disabled" id="btn-undo" title="Undur (Undo)" data-i18n-title="undo" disabled>
+                        <span class="tool-icon">↩️</span>
+                    </button>
+                    <button class="btn-icon btn-disabled" id="btn-redo" title="Maju (Redo)" data-i18n-title="redo" disabled>
+                        <span class="tool-icon">↪️</span>
+                    </button>
+                </div>
+                <div class="tool-separator"></div>
+                <div class="tool-group">
+                    <button class="btn-icon btn-disabled active" id="btn-mode-select" title="Pilih / Batal (Select)" disabled>
+                        <span class="tool-icon">🖱️</span>
+                    </button>
+                    <button class="btn-icon btn-disabled" id="btn-add-stamp" title="Cop Semasa" data-i18n-title="currentStamp" disabled>
+                        <span class="tool-icon">🎯</span>
+                    </button>
+                    <button class="btn-icon btn-disabled" id="btn-add-text" title="Teks" data-i18n-title="addText" disabled>
+                        <span class="tool-icon">✍️</span>
+                    </button>
+                    <button class="btn-icon btn-disabled" id="btn-add-whiteout" title="Padam Lurus" data-i18n-title="addWhiteout" disabled>
+                        <span class="tool-icon">⬜</span>
+                    </button>
+                </div>
+                <div class="tool-separator"></div>
+                <div class="tool-group">
+
+                    <button class="btn-icon btn-disabled" id="btn-add-pencil" title="Pensel" data-i18n-title="addPencil" disabled>
+                        <span class="tool-icon">✏️</span>
+                    </button>
+                    <button class="btn-icon btn-disabled" id="btn-add-eraser" title="Pemadam Tangan (Eraser)" data-i18n-title="addEraser" disabled>
+                        <span class="tool-icon">🧽</span>
+                    </button>
+                    <button class="btn-icon btn-disabled" id="btn-add-rectangle" title="Kotak (Rectangle)" data-i18n-title="addRectangle" disabled>
+                        <span class="tool-icon">🔲</span>
+                    </button>
+                    <button class="btn-icon btn-disabled" id="btn-add-stickynote" title="Nota Lekat (Sticky Note)" data-i18n-title="addStickynote" disabled>
+                        <span class="tool-icon">📝</span>
+                    </button>
+                </div>
+                <div class="tool-separator"></div>
+                <div class="tool-group">
+                    <button class="btn-tool primary btn-disabled" id="btn-save-pdf" data-i18n="savePdf" disabled>
+                        <span class="tool-icon">💾</span> Simpan
+                    </button>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button class="btn-action" id="btn-lang-toggle">🌐 EN</button>
+                <button class="btn-action" id="menu-about" data-i18n="about">ℹ️ Tentang</button>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <!-- SIDEBAR (MODIFIED FOR TABS) -->
+            <aside id="sidebar" class="sidebar">
+                <div class="sidebar-nav">
+                    <button id="tab-btn-pages" class="sidebar-tab-btn active" title="Muka Surat" data-i18n-title="pagesTab">📄</button>
+                    <button id="tab-btn-gallery" class="sidebar-tab-btn" title="Galeri Aset" data-i18n-title="galleryTab">🖼️</button>
+                    <button id="tab-btn-properties" class="sidebar-tab-btn" title="Sifat Bentuk" data-i18n-title="propertiesTab" style="display: none;">🛠️</button>
+                    <div class="sidebar-nav-spacer"></div>
+                    <button id="btn-collapse-sidebar" class="sidebar-tab-btn collapse-btn" title="Tutup Panel" data-i18n-title="closePanel" onclick="if(window.tepekToggleSidebar) window.tepekToggleSidebar();">⮜</button>
+                </div>
+
+                <div class="sidebar-content" id="sidebar-content-area">
+                    <div id="tab-content-pages" class="tab-content active">
+                        <div class="sidebar-header">
+                            <h2 data-i18n="pageArrangement">Susunan Muka Surat</h2>
+                        </div>
+                        <div class="thumbnail-container" id="thumbnail-container"></div>
+                    </div>
+                    
+                    <div id="tab-content-gallery" class="tab-content">
+                        <div class="sidebar-header gallery-header">
+                            <h2 data-i18n="gallery">Galeri Aset</h2>
+                            <button class="btn-outline-small" id="btn-upload-to-gallery" data-i18n="uploadBtn">Tambah</button>
+                        </div>
+                        <div class="gallery-container" id="gallery-container">
+                            <p class="empty-gallery-msg" id="empty-gallery-msg" data-i18n="emptyGallery">Tiada cop disimpan.</p>
+                        </div>
+                    </div>
+
+                    <div id="tab-content-properties" class="tab-content">
+                        <div class="sidebar-header">
+                            <h2 data-i18n="shapeProperties">Sifat Bentuk</h2>
+                        </div>
+                        <div class="properties-container">
+                            <div class="prop-group">
+                                <label>Jenis Bentuk</label>
+                                <div class="shape-type-selector">
+                                    <button class="btn-shape-type active" data-shape="rectangle" title="Segi Empat">🔲</button>
+                                    <button class="btn-shape-type" data-shape="ellipse" title="Bulatan">⭕</button>
+                                    <button class="btn-shape-type" data-shape="line" title="Garisan">📏</button>
+                                    <button class="btn-shape-type" data-shape="arrow" title="Anak Panah">↗️</button>
+                                </div>
+                            </div>
+                            <div class="prop-group">
+                                <label>Warna Garisan (Border)</label>
+                                <div class="color-grid" id="border-color-grid">
+                                    <!-- Colors will be generated by JS -->
+                                </div>
+                            </div>
+                            <div class="prop-group">
+                                <label>Warna Isi (Fill)</label>
+                                <div class="color-grid" id="fill-color-grid">
+                                    <!-- Colors will be generated by JS -->
+                                </div>
+                            </div>
+                            <div class="prop-group">
+                                <label>Ketebalan (Thickness)</label>
+                                <div class="slider-container">
+                                    <input type="range" id="shape-thickness" min="1" max="15" value="2">
+                                    <span id="shape-thickness-val">2pt</span>
+                                </div>
+                            </div>
+                            <div class="prop-group">
+                                <label>Kelegapan (Opacity)</label>
+                                <div class="slider-container">
+                                    <input type="range" id="shape-opacity" min="0" max="100" value="100">
+                                    <span id="shape-opacity-val">100%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Workspace -->
+            <main class="workspace" id="workspace-panel">
+                <!-- Toolbar REMOVED (Moved to Footer) -->
+
+                <div class="canvas-frame" id="canvas-frame" style="display: none;">
+                    <div class="canvas-container" id="canvas-container">
+                        <canvas id="pdf-render-canvas"></canvas>
+                        <div class="interactive-overlay" id="interactive-overlay"></div>
+                    </div>
+                </div>
+
+                <!-- Drag & Drop Zone -->
+                <div class="drag-drop-zone" id="drag-drop-zone">
+                    <div class="welcome-box">
+                        <div class="icon-upload">📁</div>
+                        <h2 data-i18n="welcomeTitle">Tepek PDF Editor</h2>
+                        <p data-i18n="welcomeDesc">Seret dan lepas fail PDF anda di sini, atau klik "Buka Fail" untuk bermula.</p>
+                        <p class="secure-badge" data-i18n="secureBadge">🔒 100% Selamat & Luar Talian</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- STATUS BAR / FOOTER -->
+        <footer class="status-bar">
+            <!-- Status Kiri: Log Sistem -->
+            <div class="status-left">
+                <span class="status-icon">⚡</span>
+                <span id="status-message" data-i18n="readyStatus">Sedia untuk membuka fail PDF.</span>
+            </div>
+            
+            <!-- Status Tengah: Navigasi Halaman & Zoom -->
+            <div class="status-center">
+                <div id="footer-nav-controls" style="display: none; align-items: center; gap: 5px; padding-right: 15px; border-right: 1px solid var(--border-color);">
+                    <button class="footer-btn" id="btn-prev-page" title="Halaman Sebelumnya" data-i18n-title="prevPage">❮</button>
+                    <span id="page-indicator" class="footer-text-indicator" style="min-width: 90px; text-align: center;">Halaman: 0 / 0</span>
+                    <button class="footer-btn" id="btn-next-page" title="Halaman Seterusnya" data-i18n-title="nextPage">❯</button>
+                </div>
+                <div id="footer-zoom-controls" style="display: none; align-items: center; gap: 5px; padding-left: 5px;">
+                    <button id="btn-zoom-out" class="footer-btn" title="Zoom Out" data-i18n-title="zoomOut">-</button>
+                    <span id="zoom-indicator" class="footer-text-indicator" style="min-width: 45px; text-align: center;">100%</span>
+                    <button id="btn-zoom-in" class="footer-btn" title="Zoom In" data-i18n-title="zoomIn">+</button>
+                </div>
+            </div>
+
+            <!-- Status Kanan: Maklumat Fail -->
+            <div class="status-right">
+                <span id="status-filename">Fail: <span data-i18n="fileNone">Tiada</span></span>
+                <span class="status-divider" style="display: none; margin: 0 5px;">|</span>
+                <span id="status-pages" style="display: none;">Muka Surat: <span data-i18n="pagesZero">0</span></span>
+            </div>
+        </footer>
+    </div>
+
+    <div class="retro-modal" id="about-modal" style="display: none;">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h3 class="modal-title" data-i18n="about">Tentang Tepek</h3>
+                <button class="modal-close-btn" id="about-close">✕</button>
+            </div>
+            <div class="modal-content">
+                <div class="about-logo" style="text-align: center; font-size: 40px; margin-bottom: 10px;">📄</div>
+                <h2 data-i18n="appTitle">Tepek - Penampal PDF Luar Talian</h2>
+                <p data-i18n="aboutDesc1">Sebuah utiliti penampal <i>(stamper)</i> fail PDF luar talian yang pantas dan ringan.</p>
+                <p data-i18n="aboutDesc2">Tepek direka khusus untuk menambah nota, teks, cop dan lukisan di atas PDF, sebelum "dibakar" secara kekal ke dalam lapisan grafik untuk paparan serasi di mana-mana peranti.</p>
+                
+                <div class="about-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Versi</span>
+                        <span class="detail-value">2.0.0 (Moden)</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Lesen</span>
+                        <span class="detail-value">Terbuka</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Inputs -->
+    <input type="file" id="file-input-pdf" accept=".pdf" style="display: none;">
+    <input type="file" id="file-input-image" accept="image/png, image/jpeg, image/jpg" style="display: none;">
+    <input type="file" id="file-input-merge" accept=".pdf" multiple style="display: none;">
+    <input type="file" id="file-input-gallery" accept="image/png, image/jpeg, image/jpg" style="display: none;">
+
+    <script src="assets/libs/pdf.min.js"></script>
+    <script src="assets/libs/pdf-lib.min.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
